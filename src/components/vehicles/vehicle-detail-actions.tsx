@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Archive, Pencil, Send } from "lucide-react";
+import { Archive, CalendarPlus, Lock, Pencil, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/constants/routes";
 import type { ActiveLotOption, VehicleWithLots } from "@/types/app.types";
@@ -28,6 +28,18 @@ export function VehicleDetailActions({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
+        <Button asChild size="sm">
+          <Link href={`${ROUTES.bookingNew}?vehicleId=${vehicle.id}`}>
+            <CalendarPlus className="h-4 w-4" />
+            Book Independently
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link href={ROUTES.vehicleBlock(vehicle.id)}>
+            <Lock className="h-4 w-4" />
+            Block Dates
+          </Link>
+        </Button>
         <Button asChild variant="outline" size="sm">
           <Link href={ROUTES.vehicleEdit(vehicle.id)}>
             <Pencil className="h-4 w-4" />

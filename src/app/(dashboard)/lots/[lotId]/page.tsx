@@ -188,9 +188,27 @@ export default async function LotOverviewPage({
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-              <Button asChild size="sm">
+              {shell.isManager ? (
+                <Button asChild size="sm">
+                  <Link href={ROUTES.lotBookingNew(shell.lot.id)}>
+                    Create Lot Booking
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </Button>
+              ) : null}
+              <Button
+                asChild
+                size="sm"
+                variant={shell.isManager ? "outline" : "default"}
+              >
                 <Link href={ROUTES.lotVehicles(shell.lot.id)}>
                   {shell.isManager ? "Review & Manage Vehicles" : "My Lot Vehicles"}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href={ROUTES.lotBookings(shell.lot.id)}>
+                  Lot Bookings
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </Button>
@@ -202,8 +220,8 @@ export default async function LotOverviewPage({
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Lot booking creation arrives in Phase 4, global availability
-              calendar in Phase 5, and lot visibility settings in Phase 6.
+              Global availability calendar arrives in Phase 5, and lot visibility
+              settings arrive in Phase 6.
             </p>
           </CardContent>
         </Card>

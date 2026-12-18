@@ -193,3 +193,45 @@ export interface LotMemberItem {
     phone: string | null;
   } | null;
 }
+
+export interface BookingVehicleSummary {
+  vehicle_id: string;
+  registration_number: string | null;
+  vehicle_type: string | null;
+  make: string | null;
+  model: string | null;
+}
+
+export interface BookingListItem {
+  id: string;
+  source_type: BookingSourceType;
+  lot_id: string | null;
+  lot_name: string | null;
+  created_by: string;
+  start_date: string;
+  end_date: string;
+  status: BookingStatus;
+  customer_name: string | null;
+  customer_phone: string | null;
+  notes: string | null;
+  created_at: string;
+  cancelled_at: string | null;
+  vehicles: BookingVehicleSummary[];
+}
+
+export interface SelectableLotVehicle {
+  id: string;
+  registration_number: string;
+  vehicle_type: string;
+  make: string | null;
+  model: string | null;
+  color: string | null;
+  seat_count: number | null;
+}
+
+export interface AvailabilityConflictRow {
+  vehicle_id: string;
+  booking_start: string;
+  booking_end_inclusive: string;
+  reservation_status: BookingStatus;
+}

@@ -89,6 +89,43 @@ export function mapDatabaseError(error: unknown): AppErrorResult {
         message: "Only active owner memberships can be removed.",
       };
     }
+    if (raw.includes("invalid date range")) {
+      return {
+        code: err.code,
+        message: "End date must not precede start date.",
+      };
+    }
+    if (raw.includes("select at least one vehicle")) {
+      return {
+        code: err.code,
+        message: "Please select at least one vehicle.",
+      };
+    }
+    if (raw.includes("every vehicle must be approved")) {
+      return {
+        code: err.code,
+        message:
+          "Every selected vehicle must be approved and active in this lot.",
+      };
+    }
+    if (raw.includes("booking is already cancelled")) {
+      return {
+        code: err.code,
+        message: "This booking has already been cancelled.",
+      };
+    }
+    if (raw.includes("only your own vehicle")) {
+      return {
+        code: err.code,
+        message: "You can only create this reservation for your own active vehicle.",
+      };
+    }
+    if (raw.includes("archived")) {
+      return {
+        code: err.code,
+        message: "Archived vehicles cannot be used for new bookings.",
+      };
+    }
     if (raw.includes("not found")) {
       return {
         code: err.code,

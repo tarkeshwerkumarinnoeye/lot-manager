@@ -368,6 +368,9 @@ export default async function DashboardPage() {
                     </Link>
                   </Button>
                   <Button asChild size="sm" variant="outline">
+                    <Link href={ROUTES.bookingNew}>Create Booking</Link>
+                  </Button>
+                  <Button asChild size="sm" variant="outline">
                     <Link href={ROUTES.lotJoin}>Join Lot</Link>
                   </Button>
                   <Button asChild size="sm" variant="outline">
