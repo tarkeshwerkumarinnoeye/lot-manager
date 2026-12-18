@@ -1,0 +1,72 @@
+import type { Enums, Tables } from "@/types/database.types";
+
+export type Profile = Tables<"profiles">;
+export type Lot = Tables<"lots">;
+export type LotMembership = Tables<"lot_memberships">;
+export type LotSettings = Tables<"lot_settings">;
+export type Vehicle = Tables<"vehicles">;
+export type LotVehicle = Tables<"lot_vehicles">;
+export type MemberPermission = Tables<"member_permissions">;
+export type Booking = Tables<"bookings">;
+export type VehicleReservation = Tables<"vehicle_reservations">;
+export type Notification = Tables<"notifications">;
+
+export type LotMemberRole = Enums<"lot_member_role">;
+export type MembershipStatus = Enums<"membership_status">;
+export type LotVehicleStatus = Enums<"lot_vehicle_status">;
+export type BookingSourceType = Enums<"booking_source_type">;
+export type BookingStatus = Enums<"booking_status">;
+
+export interface UserContext {
+  userId: string;
+  email: string;
+  profile: Profile | null;
+  activeLotCount: number;
+  managedLotIds: string[];
+  isLotManager: boolean;
+  unreadNotificationCount: number;
+}
+
+export interface DashboardOwnerStats {
+  totalVehicles: number;
+  activeVehicles: number;
+  pendingVehicleApprovals: number;
+  upcomingBookings: number;
+  activeOwnerBlocks: number;
+}
+
+export interface DashboardManagerStats {
+  totalManagedLots: number;
+  activeLotMembers: number;
+  pendingMembershipRequests: number;
+  pendingVehicleApprovals: number;
+  upcomingLotBookings: number;
+}
+
+export interface DashboardUpcomingBooking {
+  id: string;
+  source_type: BookingSourceType;
+  start_date: string;
+  end_date: string;
+  status: BookingStatus;
+  customer_name: string | null;
+  notes: string | null;
+  lot_id: string | null;
+}
+
+export interface DashboardNotificationItem {
+  id: string;
+  title: string;
+  body: string;
+  notification_type: string;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface DashboardSummary {
+  ownerStats: DashboardOwnerStats;
+  managerStats: DashboardManagerStats | null;
+  upcomingBookings: DashboardUpcomingBooking[];
+  recentNotifications: DashboardNotificationItem[];
+  pendingOwnerMembershipRequests: number;
+}
