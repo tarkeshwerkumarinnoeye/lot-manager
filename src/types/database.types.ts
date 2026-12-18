@@ -577,6 +577,10 @@ export type Database = {
         Returns: boolean
       }
       is_vehicle_owner: { Args: { p_vehicle_id: string }; Returns: boolean }
+      reinstate_lot_member: {
+        Args: { p_membership_id: string }
+        Returns: undefined
+      }
       remove_lot_member: {
         Args: { p_membership_id: string }
         Returns: undefined

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format, parseISO } from "date-fns";
-import { Check, Loader2, Phone, UserMinus, Users, X } from "lucide-react";
+import { Check, Loader2, Phone, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmationDialog } from "@/components/common/confirmation-dialog";
 import { EmptyState } from "@/components/common/empty-state";
@@ -11,7 +11,11 @@ import { StatusBadge } from "@/components/common/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { removeLotMember, reviewLotMembership } from "@/services/lot.service";
+import {
+  reinstateLotMember,
+  removeLotMember,
+  reviewLotMembership,
+} from "@/services/lot.service";
 import type { LotMemberItem } from "@/types/app.types";
 
 type MemberFilter = "all" | "PENDING" | "ACTIVE" | "PAST";
@@ -43,6 +47,9 @@ export function MemberTable({ members, isManager }: MemberTableProps) {
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<LotMemberItem | null>(null);
   const [removeTarget, setRemoveTarget] = useState<LotMemberItem | null>(null);
+  const [reinstateTarget, setReinstateTarget] = useState<LotMemberItem | null>(
+    null
+  );
   const [mutating, setMutating] = useState(false);
 
   const counts = useMemo(() => {
@@ -113,6 +120,22 @@ export function MemberTable({ members, isManager }: MemberTableProps) {
     router.refresh();
   }
 
+  async function handleConfirmReinstate() {
+    if (!reinstateTarget) return;
+    setMutating(true);
+    const result = await reinstateLotMember(reinstateTarget.id);
+    setMutating(false);
+
+    if (!result.ok) {
+      toast.error(result.error ?? "Unable to add member back.");
+      return;
+    }
+
+    toast.success("Member added back to lot");
+    setReinstateTarget(null);
+    router.refresh();
+  }
+
   function renderActions(member: LotMemberItem) {
     if (!isManager || member.is_current_user) {
       return null;
@@ -162,6 +185,24 @@ export function MemberTable({ members, isManager }: MemberTableProps) {
         >
           <UserMinus className="h-3.5 w-3.5" />
           Remove
+        </Button>
+      );
+    }
+
+    if (
+      (member.status === "REMOVED" || member.status === "REJECTED") &&
+      member.role === "OWNER"
+    ) {
+      return (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={mutating}
+          onClick={() => setReinstateTarget(member)}
+        >
+          <UserPlus className="h-3.5 w-3.5" />
+          Add Back
         </Button>
       );
     }
@@ -386,6 +427,20 @@ export function MemberTable({ members, isManager }: MemberTableProps) {
         destructive
         loading={mutating}
         onConfirm={handleConfirmRemove}
+      />
+
+      <ConfirmationDialog
+        open={Boolean(reinstateTarget)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !mutating) {
+            setReinstateTarget(null);
+          }
+        }}
+        title="Add member back to lot?"
+        description="This immediately restores active owner membership in this lot. Any previously approved vehicles remain associated with this lot."
+        confirmLabel="Add Back"
+        loading={mutating}
+        onConfirm={handleConfirmReinstate}
       />
     </div>
   );

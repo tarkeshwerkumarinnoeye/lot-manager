@@ -5,7 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, parseISO } from "date-fns";
-import { AlertCircle, CheckCircle2, Info, Loader2 } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Info,
+  Loader2,
+  RotateCcw,
+} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -34,6 +40,7 @@ export function JoinLotForm({ existingMemberships }: JoinLotFormProps) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [rejoiningLotId, setRejoiningLotId] = useState<string | null>(null);
 
   const {
     register,
@@ -67,12 +74,6 @@ export function JoinLotForm({ existingMemberships }: JoinLotFormProps) {
         );
         return;
       }
-      if (existing.status === "REMOVED") {
-        setServerError(
-          "Your membership in this lot was previously removed. Rejoining after removal requires manager coordination and backend support."
-        );
-        return;
-      }
     }
 
     const result = await requestToJoinLot(values.lotId.trim());
@@ -86,6 +87,27 @@ export function JoinLotForm({ existingMemberships }: JoinLotFormProps) {
       "Your request has been sent to the lot manager. Once approved, this lot will appear under My Lots and you can submit your vehicles."
     );
     reset();
+    router.refresh();
+  }
+
+  async function handleQuickRejoin(lotId: string) {
+    setServerError(null);
+    setSuccessMessage(null);
+    setRejoiningLotId(lotId);
+
+    const result = await requestToJoinLot(lotId);
+    setRejoiningLotId(null);
+
+    if (!result.ok) {
+      toast.error(result.error ?? "Unable to submit rejoin request.");
+      setServerError(result.error ?? "Unable to submit rejoin request.");
+      return;
+    }
+
+    toast.success("Rejoin request sent to lot manager");
+    setSuccessMessage(
+      "Your rejoin request has been sent to the lot manager for approval."
+    );
     router.refresh();
   }
 
@@ -211,16 +233,33 @@ export function JoinLotForm({ existingMemberships }: JoinLotFormProps) {
                         ? ` · Reviewed ${format(parseISO(item.reviewed_at), "dd MMM yyyy")}`
                         : ""}
                     </p>
-                    {item.status === "REMOVED" ? (
-                      <p className="text-xs text-amber-700">
-                        Removed from this lot. Rejoining requires manager
-                        coordination.
+                    {item.status === "REMOVED" || item.status === "REJECTED" ? (
+                      <p className="text-xs text-muted-foreground">
+                        {item.status === "REMOVED"
+                          ? "Previously removed from this lot. You can send a new request to rejoin."
+                          : "Previous request was rejected. You can request to join again."}
                       </p>
                     ) : null}
                   </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                     <StatusBadge status={item.role} />
                     <StatusBadge status={item.status} />
+                    {item.status === "REMOVED" || item.status === "REJECTED" ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isSubmitting || rejoiningLotId !== null}
+                        onClick={() => handleQuickRejoin(item.lot_id)}
+                      >
+                        {rejoiningLotId === item.lot_id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        )}
+                        Request to Rejoin
+                      </Button>
+                    ) : null}
                   </div>
                 </li>
               ))}

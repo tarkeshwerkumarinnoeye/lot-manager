@@ -89,6 +89,15 @@ export function mapDatabaseError(error: unknown): AppErrorResult {
         message: "Only active owner memberships can be removed.",
       };
     }
+    if (
+      raw.includes("only removed or rejected owner memberships can be reinstated")
+    ) {
+      return {
+        code: err.code,
+        message:
+          "Only removed or rejected owner memberships can be added back.",
+      };
+    }
     if (raw.includes("invalid date range")) {
       return {
         code: err.code,

@@ -147,7 +147,14 @@ export default async function LotsPage() {
                             : ""}
                         </p>
                       </div>
-                      <StatusBadge status={req.status} className="w-fit" />
+                      <div className="flex shrink-0 items-center gap-2">
+                        <StatusBadge status={req.status} className="w-fit" />
+                        {req.status === "REMOVED" || req.status === "REJECTED" ? (
+                          <Button asChild size="sm" variant="outline">
+                            <Link href={ROUTES.lotJoin}>Rejoin</Link>
+                          </Button>
+                        ) : null}
+                      </div>
                     </li>
                   ))}
                 </ul>

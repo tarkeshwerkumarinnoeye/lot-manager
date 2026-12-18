@@ -492,6 +492,32 @@ export async function removeLotMember(
   }
 }
 
+export async function reinstateLotMember(
+  membershipId: string
+): Promise<LotActionResult> {
+  try {
+    const supabase = createClient();
+    const { error } = await supabase.rpc("reinstate_lot_member", {
+      p_membership_id: membershipId,
+    });
+
+    if (error) {
+      if (error.code === "PGRST202" || error.code === "42883") {
+        return {
+          ok: false,
+          error:
+            "Reinstating removed members requires the reinstate_lot_member database migration to be applied first.",
+        };
+      }
+      return { ok: false, error: mapDatabaseError(error).message };
+    }
+
+    return { ok: true, id: membershipId };
+  } catch (err) {
+    return { ok: false, error: mapDatabaseError(err).message };
+  }
+}
+
 export async function reviewLotVehicle(
   lotVehicleId: string,
   approve: boolean
