@@ -69,12 +69,14 @@ export function MobileNavigation({ userContext }: MobileNavigationProps) {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <div
-            className="relative flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground"
+          <Link
+            href={ROUTES.notifications}
+            aria-label="View notifications"
+            className="relative flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             title={
               userContext.unreadNotificationCount > 0
                 ? `${userContext.unreadNotificationCount} unread notifications`
-                : "Notifications (Phase 6)"
+                : "Notifications"
             }
           >
             <Bell className="h-4 w-4" />
@@ -85,7 +87,7 @@ export function MobileNavigation({ userContext }: MobileNavigationProps) {
                   : userContext.unreadNotificationCount}
               </span>
             ) : null}
-          </div>
+          </Link>
           <UserMenu userContext={userContext} />
         </div>
       </header>

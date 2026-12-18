@@ -88,9 +88,14 @@ export function LotCard({ lot }: LotCardProps) {
           <Link href={ROUTES.lotBookings(lot.lot_id)}>Bookings</Link>
         </Button>
         {isManager ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href={ROUTES.lotMembers(lot.lot_id)}>Members</Link>
-          </Button>
+          <>
+            <Button asChild variant="outline" size="sm">
+              <Link href={ROUTES.lotMembers(lot.lot_id)}>Members</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href={ROUTES.lotSettings(lot.lot_id)}>Settings</Link>
+            </Button>
+          </>
         ) : null}
       </CardFooter>
     </Card>

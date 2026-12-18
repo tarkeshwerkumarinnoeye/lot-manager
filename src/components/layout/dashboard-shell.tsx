@@ -1,5 +1,7 @@
 import * as React from "react";
+import Link from "next/link";
 import { Bell } from "lucide-react";
+import { ROUTES } from "@/lib/constants/routes";
 import type { UserContext } from "@/types/app.types";
 import { AppSidebar } from "./app-sidebar";
 import { MobileNavigation } from "./mobile-navigation";
@@ -26,8 +28,10 @@ export function DashboardShell({ userContext, children }: DashboardShellProps) {
               Vehicle Lot Management System
             </div>
             <div className="flex items-center gap-3">
-              <div
-                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground"
+              <Link
+                href={ROUTES.notifications}
+                aria-label="View notifications"
+                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 title={
                   userContext.unreadNotificationCount > 0
                     ? `${userContext.unreadNotificationCount} unread notifications`
@@ -42,7 +46,7 @@ export function DashboardShell({ userContext, children }: DashboardShellProps) {
                       : userContext.unreadNotificationCount}
                   </span>
                 ) : null}
-              </div>
+              </Link>
               <UserMenu userContext={userContext} />
             </div>
           </header>

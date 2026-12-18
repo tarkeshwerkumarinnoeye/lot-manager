@@ -224,11 +224,15 @@ export default async function LotOverviewPage({
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </Button>
+              {shell.isManager ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={ROUTES.lotSettings(shell.lot.id)}>
+                    Lot Settings
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </Button>
+              ) : null}
             </div>
-            <p className="text-xs text-muted-foreground">
-              Lot visibility settings, per-member overrides, notifications, and
-              profile management arrive in Phase 6.
-            </p>
           </CardContent>
         </Card>
       </div>

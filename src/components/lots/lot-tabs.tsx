@@ -50,10 +50,14 @@ export function LotTabs({ lotId, isManager }: LotTabsProps) {
       enabled: true,
     },
     {
+      label: "Notifications",
+      href: ROUTES.lotNotifications(lotId),
+      enabled: true,
+    },
+    {
       label: "Settings",
-      href: `${ROUTES.lotDetail(lotId)}/settings`,
-      enabled: false,
-      phaseLabel: "Phase 6",
+      href: ROUTES.lotSettings(lotId),
+      enabled: true,
       managerOnly: true,
     },
   ];

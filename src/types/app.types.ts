@@ -284,3 +284,30 @@ export interface LotVisibilityInfo {
   memberOverrideAvailability: boolean | null;
   effectiveCanViewOtherAvailability: boolean;
 }
+
+export interface NotificationListItem {
+  id: string;
+  lot_id: string | null;
+  lot_name: string | null;
+  booking_id: string | null;
+  notification_type: string;
+  title: string;
+  body: string;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface MemberOverrideItem {
+  membership_id: string;
+  user_id: string;
+  display_name: string;
+  permission_id: string | null;
+  can_view_other_vehicle_availability: boolean | null;
+  can_view_other_owner_identity: boolean | null;
+  updated_at: string | null;
+}
+
+export interface LotSettingsData {
+  settings: LotSettings;
+  memberOverrides: MemberOverrideItem[];
+}
