@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,12 +51,13 @@ export function LotBookingForm({
   const [unavailableVehicleIds, setUnavailableVehicleIds] = useState<
     Set<string>
   >(new Set());
-  const [loadingAvailability, setLoadingAvailability] = useState(false);
-  const [availabilityError, setAvailabilityError] = useState<string | null>(
-    null
-  );
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [resolvedQueryKey, setResolvedQueryKey] = useState<string | null>(null);
+  const [availabilityErrorState, setAvailabilityErrorState] = useState<{
+    key: string;
+    message: string;
+  } | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
-  const requestIdRef = useRef(0);
 
   const {
     register,
@@ -81,51 +82,66 @@ export function LotBookingForm({
   const endDate = useWatch({ control, name: "endDate" });
   const selectedVehicleIds = useWatch({ control, name: "vehicleIds" });
 
-  const refreshAvailability = useCallback(
-    async (start: string, end: string) => {
-      if (!start || !end || end < start || approvedVehicles.length === 0) {
-        return;
-      }
-
-      const currentRequestId = ++requestIdRef.current;
-      setLoadingAvailability(true);
-      setAvailabilityError(null);
-
-      const res = await fetchLotAvailabilityConflicts(lotId, start, end);
-      if (currentRequestId !== requestIdRef.current) {
-        return;
-      }
-
-      setLoadingAvailability(false);
-
-      if (!res.ok) {
-        setAvailabilityError(
-          res.error ?? "Could not check vehicle availability for these dates."
-        );
-        return;
-      }
-
-      const nextUnavailable = new Set(res.conflicts.map((c) => c.vehicle_id));
-      setUnavailableVehicleIds(nextUnavailable);
-
-      // Preserve selections only when still available.
-      const currentSelected = getValues("vehicleIds");
-      const stillAvailable = currentSelected.filter(
-        (id) => !nextUnavailable.has(id)
-      );
-      if (stillAvailable.length !== currentSelected.length) {
-        setValue("vehicleIds", stillAvailable, { shouldValidate: true });
-        toast.warning(
-          "Some previously selected vehicles are unavailable for the updated dates and were deselected."
-        );
-      }
-    },
-    [lotId, approvedVehicles.length, getValues, setValue]
-  );
+  const hasValidDateRange =
+    Boolean(startDate && endDate && endDate >= startDate) &&
+    approvedVehicles.length > 0;
+  const queryKey = hasValidDateRange
+    ? `${startDate}|${endDate}|${refreshKey}`
+    : null;
+  const loadingAvailability =
+    queryKey !== null && resolvedQueryKey !== queryKey;
+  const availabilityError =
+    availabilityErrorState && availabilityErrorState.key === queryKey
+      ? availabilityErrorState.message
+      : null;
 
   useEffect(() => {
-    void refreshAvailability(startDate, endDate);
-  }, [startDate, endDate, refreshAvailability]);
+    if (!queryKey) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void fetchLotAvailabilityConflicts(lotId, startDate, endDate).then(
+      (res) => {
+        if (cancelled) {
+          return;
+        }
+
+        setResolvedQueryKey(queryKey);
+
+        if (!res.ok) {
+          setAvailabilityErrorState({
+            key: queryKey,
+            message:
+              res.error ??
+              "Could not check vehicle availability for these dates.",
+          });
+          return;
+        }
+
+        setAvailabilityErrorState(null);
+        const nextUnavailable = new Set(res.conflicts.map((c) => c.vehicle_id));
+        setUnavailableVehicleIds(nextUnavailable);
+
+        // Preserve selections only when still available.
+        const currentSelected = getValues("vehicleIds");
+        const stillAvailable = currentSelected.filter(
+          (id) => !nextUnavailable.has(id)
+        );
+        if (stillAvailable.length !== currentSelected.length) {
+          setValue("vehicleIds", stillAvailable, { shouldValidate: true });
+          toast.warning(
+            "Some previously selected vehicles are unavailable for the updated dates and were deselected."
+          );
+        }
+      }
+    );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [queryKey, lotId, startDate, endDate, getValues, setValue]);
 
   async function onSubmit(values: LotBookingFormValues) {
     setServerError(null);
@@ -143,7 +159,7 @@ export function LotBookingForm({
     if (!result.ok) {
       setServerError(result.error ?? "Unable to create lot booking.");
       if (result.isConflict) {
-        await refreshAvailability(values.startDate, values.endDate);
+        setRefreshKey((k) => k + 1);
       }
       return;
     }
@@ -244,8 +260,8 @@ export function LotBookingForm({
             type="button"
             variant="outline"
             size="sm"
-            disabled={loadingAvailability || !startDate || !endDate || endDate < startDate}
-            onClick={() => void refreshAvailability(startDate, endDate)}
+            disabled={loadingAvailability || !hasValidDateRange}
+            onClick={() => setRefreshKey((k) => k + 1)}
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${loadingAvailability ? "animate-spin" : ""}`}

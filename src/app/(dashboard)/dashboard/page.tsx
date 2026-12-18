@@ -224,11 +224,16 @@ export default async function DashboardPage() {
 
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>
-              <CardHeader>
-                <CardTitle>Upcoming Bookings</CardTitle>
-                <CardDescription>
-                  Active bookings and owner blocks you created.
-                </CardDescription>
+              <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+                <div className="space-y-1">
+                  <CardTitle>Upcoming Bookings</CardTitle>
+                  <CardDescription>
+                    Active bookings and owner blocks you created.
+                  </CardDescription>
+                </div>
+                <Button asChild variant="ghost" size="sm" className="shrink-0">
+                  <Link href={ROUTES.bookings}>View all</Link>
+                </Button>
               </CardHeader>
               <CardContent>
                 {summary.upcomingBookings.length === 0 ? (
@@ -269,11 +274,16 @@ export default async function DashboardPage() {
             </Card>
 
             <Card>
-              <CardHeader>
-                <CardTitle>Recent Notifications</CardTitle>
-                <CardDescription>
-                  Availability updates relevant to your vehicles and lots.
-                </CardDescription>
+              <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+                <div className="space-y-1">
+                  <CardTitle>Recent Notifications</CardTitle>
+                  <CardDescription>
+                    Availability updates relevant to your vehicles and lots.
+                  </CardDescription>
+                </div>
+                <Button asChild variant="ghost" size="sm" className="shrink-0">
+                  <Link href={ROUTES.notifications}>View all</Link>
+                </Button>
               </CardHeader>
               <CardContent>
                 {summary.recentNotifications.length === 0 ? (
@@ -369,6 +379,9 @@ export default async function DashboardPage() {
                   </Button>
                   <Button asChild size="sm" variant="outline">
                     <Link href={ROUTES.bookingNew}>Create Booking</Link>
+                  </Button>
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={ROUTES.calendar}>Availability Calendar</Link>
                   </Button>
                   <Button asChild size="sm" variant="outline">
                     <Link href={ROUTES.lotJoin}>Join Lot</Link>

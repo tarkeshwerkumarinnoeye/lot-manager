@@ -10,13 +10,24 @@ function getSafeNextPath(rawNext: string | null): string {
   return rawNext;
 }
 
+function getRedirectOrigin(request: NextRequest, fallbackOrigin: string): string {
+  const isLocalEnv = process.env.NODE_ENV === "development";
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  if (!isLocalEnv && forwardedHost) {
+    const forwardedProto = request.headers.get("x-forwarded-proto") || "https";
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+  return fallbackOrigin;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
+  const redirectOrigin = getRedirectOrigin(request, origin);
   const code = searchParams.get("code");
   const next = getSafeNextPath(searchParams.get("next"));
 
   if (!getSupabasePublicConfig()) {
-    return NextResponse.redirect(`${origin}${ROUTES.login}`);
+    return NextResponse.redirect(`${redirectOrigin}${ROUTES.login}`);
   }
 
   if (code) {
@@ -46,11 +57,11 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      return NextResponse.redirect(`${origin}${next}`);
+      return NextResponse.redirect(`${redirectOrigin}${next}`);
     }
   }
 
   return NextResponse.redirect(
-    `${origin}${ROUTES.login}?error=auth_callback_failed`
+    `${redirectOrigin}${ROUTES.login}?error=auth_callback_failed`
   );
 }
