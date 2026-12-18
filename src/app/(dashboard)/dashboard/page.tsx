@@ -351,13 +351,13 @@ export default async function DashboardPage() {
               <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-secondary/40 p-4">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Vehicle Fleet
+                    Quick Actions
                   </p>
                   <p className="mt-1 text-sm font-semibold text-foreground">
-                    Manage Your Vehicles
+                    Vehicles &amp; Lots
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Register, edit, submit to lots, or archive vehicles
+                    Register vehicles, join an existing lot, or create your own lot
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -368,7 +368,10 @@ export default async function DashboardPage() {
                     </Link>
                   </Button>
                   <Button asChild size="sm" variant="outline">
-                    <Link href={ROUTES.vehicles}>View Fleet</Link>
+                    <Link href={ROUTES.lotJoin}>Join Lot</Link>
+                  </Button>
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={ROUTES.lotNew}>Create Lot</Link>
                   </Button>
                 </div>
               </div>

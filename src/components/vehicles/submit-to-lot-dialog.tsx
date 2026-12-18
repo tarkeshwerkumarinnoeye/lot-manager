@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Building2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -22,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ROUTES } from "@/lib/constants/routes";
 import { submitVehicleToLot } from "@/services/vehicle.service";
 import type { ActiveLotOption, VehicleLotAssociation } from "@/types/app.types";
 
@@ -109,9 +111,19 @@ export function SubmitToLotDialog({
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {activeLots.length === 0
-                ? "Once you join or create a lot in Phase 3, you can submit this vehicle here for approval."
+                ? "Join an existing lot with a Lot ID or create your own lot first."
                 : "This vehicle already has a pending or approved association in every lot you belong to."}
             </p>
+            {activeLots.length === 0 ? (
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <Button asChild size="sm">
+                  <Link href={ROUTES.lotJoin}>Join a Lot</Link>
+                </Button>
+                <Button asChild size="sm" variant="outline">
+                  <Link href={ROUTES.lotNew}>Create Lot</Link>
+                </Button>
+              </div>
+            ) : null}
           </div>
         ) : (
           <div className="space-y-4">

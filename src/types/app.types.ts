@@ -104,3 +104,92 @@ export interface VehicleDetailData {
   activeLots: ActiveLotOption[];
   reservations: VehicleReservationSummary[];
 }
+
+export interface UserActiveLotItem {
+  membership_id: string;
+  lot_id: string;
+  lot_name: string;
+  role: LotMemberRole;
+  status: MembershipStatus;
+  approved_vehicle_count: number;
+  active_member_count: number | null;
+  pending_requests_count: number;
+  created_at: string;
+}
+
+export interface UserMembershipRequestItem {
+  id: string;
+  lot_id: string;
+  lot_name: string | null;
+  role: LotMemberRole;
+  status: MembershipStatus;
+  requested_at: string;
+  reviewed_at: string | null;
+}
+
+export interface UserLotsOverviewData {
+  activeLots: UserActiveLotItem[];
+  otherRequests: UserMembershipRequestItem[];
+}
+
+export interface LotShellData {
+  lot: Lot;
+  membership: {
+    id: string;
+    role: LotMemberRole;
+    status: MembershipStatus;
+  };
+  isManager: boolean;
+}
+
+export interface LotOverviewStats {
+  activeMemberCount: number | null;
+  approvedVehicleCount: number;
+  pendingMembershipCount: number;
+  pendingVehicleCount: number;
+  upcomingBookingCount: number;
+}
+
+export interface LotVehicleItem {
+  id: string;
+  lot_id: string;
+  vehicle_id: string;
+  status: LotVehicleStatus;
+  submitted_by: string;
+  submitted_at: string;
+  reviewed_at: string | null;
+  is_own_vehicle: boolean;
+  vehicle: {
+    id: string;
+    registration_number: string;
+    vehicle_type: string;
+    make: string | null;
+    model: string | null;
+    color: string | null;
+    seat_count: number | null;
+    is_active: boolean;
+  } | null;
+}
+
+export interface SubmittableVehicleOption {
+  id: string;
+  registration_number: string;
+  vehicle_type: string;
+  make: string | null;
+  model: string | null;
+}
+
+export interface LotMemberItem {
+  id: string;
+  lot_id: string;
+  user_id: string;
+  role: LotMemberRole;
+  status: MembershipStatus;
+  requested_at: string;
+  reviewed_at: string | null;
+  is_current_user: boolean;
+  profile: {
+    full_name: string | null;
+    phone: string | null;
+  } | null;
+}

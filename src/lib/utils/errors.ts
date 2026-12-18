@@ -53,6 +53,42 @@ export function mapDatabaseError(error: unknown): AppErrorResult {
         message: "You must be an active member of this lot to perform this action.",
       };
     }
+    if (raw.includes("invalid lot name")) {
+      return {
+        code: err.code,
+        message: "Lot name must be between 2 and 120 characters.",
+      };
+    }
+    if (raw.includes("lot not found")) {
+      return {
+        code: err.code,
+        message: "No lot was found with that Lot ID. Please check the ID and try again.",
+      };
+    }
+    if (raw.includes("membership is not pending")) {
+      return {
+        code: err.code,
+        message: "This membership request has already been reviewed.",
+      };
+    }
+    if (raw.includes("vehicle submission is not pending")) {
+      return {
+        code: err.code,
+        message: "This vehicle submission has already been reviewed.",
+      };
+    }
+    if (raw.includes("manager cannot remove themselves")) {
+      return {
+        code: err.code,
+        message: "A lot manager cannot remove themselves from the lot.",
+      };
+    }
+    if (raw.includes("only active owner memberships can be removed")) {
+      return {
+        code: err.code,
+        message: "Only active owner memberships can be removed.",
+      };
+    }
     if (raw.includes("not found")) {
       return {
         code: err.code,
