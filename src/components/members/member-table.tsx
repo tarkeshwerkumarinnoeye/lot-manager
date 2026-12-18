@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format, parseISO } from "date-fns";
-import { Check, Loader2, UserMinus, Users, X } from "lucide-react";
+import { Check, Loader2, Phone, UserMinus, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmationDialog } from "@/components/common/confirmation-dialog";
 import { EmptyState } from "@/components/common/empty-state";
@@ -30,6 +30,11 @@ function getMemberDisplayName(member: LotMemberItem): string {
     return "You";
   }
   return `Member #${member.user_id.slice(0, 8)}`;
+}
+
+function getMemberPhone(member: LotMemberItem): string | null {
+  const phone = member.profile?.phone?.trim();
+  return phone ? phone : null;
 }
 
 export function MemberTable({ members, isManager }: MemberTableProps) {
@@ -221,6 +226,7 @@ export function MemberTable({ members, isManager }: MemberTableProps) {
               <thead className="border-b border-border bg-secondary/50 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3">Member</th>
+                  <th className="px-4 py-3">Phone</th>
                   <th className="px-4 py-3">Role</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Requested</th>
@@ -231,45 +237,61 @@ export function MemberTable({ members, isManager }: MemberTableProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filteredMembers.map((member) => (
-                  <tr key={member.id} className="hover:bg-secondary/20">
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-foreground">
-                          {getMemberDisplayName(member)}
-                        </span>
-                        {member.is_current_user ? (
-                          <Badge variant="outline">You</Badge>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <StatusBadge status={member.role} />
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <StatusBadge status={member.status} />
-                    </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">
-                      {format(parseISO(member.requested_at), "dd MMM yyyy")}
-                    </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">
-                      {member.reviewed_at
-                        ? format(parseISO(member.reviewed_at), "dd MMM yyyy")
-                        : "—"}
-                    </td>
-                    {isManager ? (
-                      <td className="px-4 py-3.5 text-right">
-                        <div className="flex justify-end">
-                          {renderActions(member) ?? (
-                            <span className="text-xs text-muted-foreground">
-                              —
-                            </span>
-                          )}
+                {filteredMembers.map((member) => {
+                  const phone = getMemberPhone(member);
+                  return (
+                    <tr key={member.id} className="hover:bg-secondary/20">
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-foreground">
+                            {getMemberDisplayName(member)}
+                          </span>
+                          {member.is_current_user ? (
+                            <Badge variant="outline">You</Badge>
+                          ) : null}
                         </div>
                       </td>
-                    ) : null}
-                  </tr>
-                ))}
+                      <td className="px-4 py-3.5 text-muted-foreground">
+                        {phone ? (
+                          <a
+                            href={`tel:${phone.replace(/\s+/g, "")}`}
+                            className="inline-flex items-center gap-1.5 text-foreground hover:text-primary hover:underline"
+                          >
+                            <Phone className="h-3.5 w-3.5 text-muted-foreground" />
+                            <span>{phone}</span>
+                          </a>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <StatusBadge status={member.role} />
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <StatusBadge status={member.status} />
+                      </td>
+                      <td className="px-4 py-3.5 text-muted-foreground">
+                        {format(parseISO(member.requested_at), "dd MMM yyyy")}
+                      </td>
+                      <td className="px-4 py-3.5 text-muted-foreground">
+                        {member.reviewed_at
+                          ? format(parseISO(member.reviewed_at), "dd MMM yyyy")
+                          : "—"}
+                      </td>
+                      {isManager ? (
+                        <td className="px-4 py-3.5 text-right">
+                          <div className="flex justify-end">
+                            {renderActions(member) ?? (
+                              <span className="text-xs text-muted-foreground">
+                                —
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      ) : null}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -278,6 +300,7 @@ export function MemberTable({ members, isManager }: MemberTableProps) {
           <div className="grid gap-3 md:hidden">
             {filteredMembers.map((member) => {
               const actions = renderActions(member);
+              const phone = getMemberPhone(member);
               return (
                 <Card key={member.id}>
                   <CardContent className="space-y-3 p-4">
@@ -297,6 +320,19 @@ export function MemberTable({ members, isManager }: MemberTableProps) {
                     </div>
 
                     <div className="space-y-1 text-xs text-muted-foreground">
+                      <p className="flex items-center gap-1.5">
+                        <Phone className="h-3.5 w-3.5 shrink-0" />
+                        {phone ? (
+                          <a
+                            href={`tel:${phone.replace(/\s+/g, "")}`}
+                            className="font-medium text-foreground hover:text-primary hover:underline"
+                          >
+                            {phone}
+                          </a>
+                        ) : (
+                          <span>No phone number on profile</span>
+                        )}
+                      </p>
                       <p>
                         Requested:{" "}
                         {format(parseISO(member.requested_at), "dd MMM yyyy")}
