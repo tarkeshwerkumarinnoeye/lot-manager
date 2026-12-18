@@ -42,7 +42,7 @@ export default async function BookingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Bookings"
-        description="View and manage lot bookings, independent bookings, and owner blocks you created."
+        description="View bookings you created along with lot bookings made on your vehicles."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="outline">
@@ -61,9 +61,9 @@ export default async function BookingsPage() {
       <Alert>
         <Info className="h-4 w-4" />
         <AlertDescription>
-          To protect customer privacy, this page displays only bookings and
-          owner blocks created by your account. Global availability across all
-          bookings is enforced automatically on every reservation.
+          This page shows bookings and owner blocks you created, as well as lot
+          bookings made on your vehicles (with which lot booked them). Customer
+          details remain private to the booking creator.
         </AlertDescription>
       </Alert>
 

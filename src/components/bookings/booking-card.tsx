@@ -94,15 +94,22 @@ export function BookingCard({ booking, currentUserId }: BookingCardProps) {
                 </span>
               </div>
 
-              {booking.source_type === "LOT" && booking.lot_id ? (
+              {booking.source_type === "LOT" ? (
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Building2 className="h-3.5 w-3.5" />
-                  <Link
-                    href={ROUTES.lotDetail(booking.lot_id)}
-                    className="hover:text-primary hover:underline"
-                  >
-                    {booking.lot_name ?? "Vehicle Lot"}
-                  </Link>
+                  <Building2 className="h-3.5 w-3.5 shrink-0" />
+                  {!isCreator ? <span>Booked by</span> : null}
+                  {booking.lot_id ? (
+                    <Link
+                      href={ROUTES.lotDetail(booking.lot_id)}
+                      className="font-medium hover:text-primary hover:underline"
+                    >
+                      {booking.lot_name ?? "Vehicle Lot"}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">
+                      {booking.lot_name ?? "Vehicle Lot Manager"}
+                    </span>
+                  )}
                 </p>
               ) : isOwnerBlock ? (
                 <p className="text-xs text-amber-700">
@@ -141,6 +148,13 @@ export function BookingCard({ booking, currentUserId }: BookingCardProps) {
                 ))}
               </div>
             </div>
+          ) : null}
+
+          {!isOwnerBlock && !isCreator ? (
+            <p className="rounded-lg bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">
+              Booked by lot manager for your vehicle. Customer details remain
+              private to the booking creator.
+            </p>
           ) : null}
 
           {!isOwnerBlock &&

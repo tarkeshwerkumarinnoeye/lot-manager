@@ -52,6 +52,9 @@ export interface DashboardUpcomingBooking {
   customer_name: string | null;
   notes: string | null;
   lot_id: string | null;
+  lot_name: string | null;
+  is_creator: boolean;
+  vehicle_labels: string[];
 }
 
 export interface DashboardNotificationItem {
@@ -207,7 +210,7 @@ export interface BookingListItem {
   source_type: BookingSourceType;
   lot_id: string | null;
   lot_name: string | null;
-  created_by: string;
+  created_by: string | null;
   start_date: string;
   end_date: string;
   status: BookingStatus;

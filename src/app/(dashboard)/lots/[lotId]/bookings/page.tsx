@@ -79,8 +79,8 @@ export default async function LotBookingsPage({
         <Info className="h-4 w-4" />
         <AlertDescription>
           {shell.isManager
-            ? "Showing bookings created by you under the current backend privacy policy. Bookings created by other managers still block vehicle availability globally."
-            : "Only active lot managers can create lot bookings. Your own vehicle reservations appear on each vehicle's detail page and in the upcoming Calendar view."}
+            ? "Showing bookings created by you and any lot bookings on your own vehicles. Bookings created by other managers still block vehicle availability globally."
+            : "Showing lot bookings made on your vehicles in this lot. Customer details remain private to the manager who created the booking."}
         </AlertDescription>
       </Alert>
 

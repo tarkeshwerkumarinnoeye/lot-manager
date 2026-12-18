@@ -543,6 +543,24 @@ export type Database = {
         }
         Returns: string
       }
+      get_owner_vehicle_lot_bookings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          booking_id: string
+          cancelled_at: string | null
+          created_at: string
+          end_date: string
+          lot_id: string | null
+          lot_name: string | null
+          make: string | null
+          model: string | null
+          registration_number: string
+          start_date: string
+          status: Database["public"]["Enums"]["booking_status"]
+          vehicle_id: string
+          vehicle_type: string
+        }[]
+      }
       get_vehicle_availability: {
         Args: { p_end_date: string; p_lot_id: string; p_start_date: string }
         Returns: {

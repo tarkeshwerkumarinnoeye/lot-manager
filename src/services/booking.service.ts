@@ -61,6 +61,149 @@ interface RawApprovedLotVehicle {
   } | null;
 }
 
+interface RawOwnerReservationFallbackRow {
+  id: string;
+  booking_id: string;
+  vehicle_id: string;
+  booking_period: unknown;
+  status: Database["public"]["Enums"]["booking_status"];
+  created_at: string;
+  vehicles: {
+    id: string;
+    registration_number: string;
+    vehicle_type: string;
+    make: string | null;
+    model: string | null;
+    owner_id: string;
+  } | null;
+}
+
+export async function getOwnerVehicleLotBookings(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  excludeBookingIds: ReadonlySet<string> = new Set(),
+  lotIdFilter?: string
+): Promise<BookingListItem[]> {
+  const { data, error } = await supabase.rpc("get_owner_vehicle_lot_bookings");
+
+  if (!error) {
+    const byBookingId = new Map<string, BookingListItem>();
+
+    for (const row of data ?? []) {
+      if (excludeBookingIds.has(row.booking_id)) {
+        continue;
+      }
+      if (lotIdFilter && row.lot_id !== lotIdFilter) {
+        continue;
+      }
+
+      const vehicle: BookingVehicleSummary = {
+        vehicle_id: row.vehicle_id,
+        registration_number: row.registration_number,
+        vehicle_type: row.vehicle_type,
+        make: row.make,
+        model: row.model,
+      };
+
+      const existing = byBookingId.get(row.booking_id);
+      if (existing) {
+        if (!existing.vehicles.some((v) => v.vehicle_id === vehicle.vehicle_id)) {
+          existing.vehicles.push(vehicle);
+        }
+      } else {
+        byBookingId.set(row.booking_id, {
+          id: row.booking_id,
+          source_type: "LOT",
+          lot_id: row.lot_id,
+          lot_name: row.lot_name,
+          created_by: null,
+          start_date: row.start_date,
+          end_date: row.end_date,
+          status: row.status,
+          customer_name: null,
+          customer_phone: null,
+          notes: null,
+          created_at: row.created_at,
+          cancelled_at: row.cancelled_at,
+          vehicles: [vehicle],
+        });
+      }
+    }
+
+    return Array.from(byBookingId.values());
+  }
+
+  // Graceful fallback if the new RPC migration hasn't been applied to Supabase yet:
+  // use vehicle_reservations (already readable by vehicle owners under RLS).
+  if (error.code !== "PGRST202" && error.code !== "42883") {
+    throw error;
+  }
+
+  if (lotIdFilter) {
+    return [];
+  }
+
+  const { data: resData, error: resError } = await supabase
+    .from("vehicle_reservations")
+    .select(
+      "id, booking_id, vehicle_id, booking_period, status, created_at, vehicles!inner(id, registration_number, vehicle_type, make, model, owner_id)"
+    )
+    .eq("vehicles.owner_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (resError) {
+    throw resError;
+  }
+
+  const rows = (resData ?? []) as unknown as RawOwnerReservationFallbackRow[];
+  const byBookingId = new Map<string, BookingListItem>();
+
+  for (const row of rows) {
+    if (excludeBookingIds.has(row.booking_id)) {
+      continue;
+    }
+
+    const parsed = parsePgDateRange(row.booking_period);
+    if (!parsed) {
+      continue;
+    }
+
+    const vehicle: BookingVehicleSummary = {
+      vehicle_id: row.vehicle_id,
+      registration_number: row.vehicles?.registration_number ?? null,
+      vehicle_type: row.vehicles?.vehicle_type ?? null,
+      make: row.vehicles?.make ?? null,
+      model: row.vehicles?.model ?? null,
+    };
+
+    const existing = byBookingId.get(row.booking_id);
+    if (existing) {
+      if (!existing.vehicles.some((v) => v.vehicle_id === vehicle.vehicle_id)) {
+        existing.vehicles.push(vehicle);
+      }
+    } else {
+      byBookingId.set(row.booking_id, {
+        id: row.booking_id,
+        source_type: "LOT",
+        lot_id: null,
+        lot_name: null,
+        created_by: null,
+        start_date: parsed.startDate,
+        end_date: parsed.endDateInclusive,
+        status: row.status,
+        customer_name: null,
+        customer_phone: null,
+        notes: null,
+        created_at: row.created_at,
+        cancelled_at: null,
+        vehicles: [vehicle],
+      });
+    }
+  }
+
+  return Array.from(byBookingId.values());
+}
+
 export async function getUserBookings(
   supabase: SupabaseClient<Database>,
   userId: string,
@@ -85,7 +228,7 @@ export async function getUserBookings(
   }
 
   const rows = (data ?? []) as unknown as RawBookingRow[];
-  return rows.map((row) => {
+  const ownBookings: BookingListItem[] = rows.map((row) => {
     const vehicles: BookingVehicleSummary[] = (row.vehicle_reservations ?? []).map(
       (res) => ({
         vehicle_id: res.vehicle_id,
@@ -112,6 +255,22 @@ export async function getUserBookings(
       cancelled_at: row.cancelled_at,
       vehicles,
     };
+  });
+
+  const ownBookingIds = new Set(ownBookings.map((b) => b.id));
+  const ownerLotBookings = await getOwnerVehicleLotBookings(
+    supabase,
+    userId,
+    ownBookingIds,
+    lotIdFilter
+  );
+
+  return [...ownBookings, ...ownerLotBookings].sort((a, b) => {
+    const startCompare = b.start_date.localeCompare(a.start_date);
+    if (startCompare !== 0) {
+      return startCompare;
+    }
+    return b.created_at.localeCompare(a.created_at);
   });
 }
 

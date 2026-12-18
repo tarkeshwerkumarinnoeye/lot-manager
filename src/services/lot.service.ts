@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { format } from "date-fns";
 import { createClient } from "@/lib/supabase/client";
 import { mapDatabaseError } from "@/lib/utils/errors";
+import { getOwnerVehicleLotBookings } from "@/services/booking.service";
 import type {
   LotMemberItem,
   LotOverviewStats,
@@ -265,6 +266,7 @@ export async function getLotOverviewStats(
     upcomingBookingsRes,
     activeMembersRes,
     pendingMembersRes,
+    ownerVehicleLotBookings,
   ] = await Promise.all([
     supabase
       .from("lot_vehicles")
@@ -278,7 +280,7 @@ export async function getLotOverviewStats(
       .eq("status", "PENDING"),
     supabase
       .from("bookings")
-      .select("id", { count: "exact", head: true })
+      .select("id")
       .eq("lot_id", lotId)
       .eq("created_by", userId)
       .eq("status", "ACTIVE")
@@ -297,6 +299,7 @@ export async function getLotOverviewStats(
           .eq("lot_id", lotId)
           .eq("status", "PENDING")
       : Promise.resolve({ count: 0, error: null }),
+    getOwnerVehicleLotBookings(supabase, userId, new Set(), lotId),
   ]);
 
   if (approvedVehiclesRes.error) throw approvedVehiclesRes.error;
@@ -305,12 +308,22 @@ export async function getLotOverviewStats(
   if (activeMembersRes.error) throw activeMembersRes.error;
   if (pendingMembersRes.error) throw pendingMembersRes.error;
 
+  const ownUpcomingIds = new Set(
+    (upcomingBookingsRes.data ?? []).map((row) => row.id)
+  );
+  const ownerUpcomingInLot = ownerVehicleLotBookings.filter(
+    (b) =>
+      b.status === "ACTIVE" &&
+      b.end_date >= todayIso &&
+      !ownUpcomingIds.has(b.id)
+  ).length;
+
   return {
     activeMemberCount: isManager ? (activeMembersRes.count ?? 0) : null,
     approvedVehicleCount: approvedVehiclesRes.count ?? 0,
     pendingMembershipCount: isManager ? (pendingMembersRes.count ?? 0) : 0,
     pendingVehicleCount: pendingVehiclesRes.count ?? 0,
-    upcomingBookingCount: upcomingBookingsRes.count ?? 0,
+    upcomingBookingCount: ownUpcomingIds.size + ownerUpcomingInLot,
   };
 }
 

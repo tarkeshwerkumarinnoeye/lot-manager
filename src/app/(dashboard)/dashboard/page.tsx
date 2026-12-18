@@ -148,7 +148,7 @@ export default async function DashboardPage() {
               <StatCard
                 label="Upcoming Bookings"
                 value={summary.ownerStats.upcomingBookings}
-                helperText="Active bookings you created"
+                helperText="Yours & lot bookings on your vehicles"
                 icon={<CalendarCheck className="h-5 w-5" />}
               />
               <StatCard
@@ -228,7 +228,8 @@ export default async function DashboardPage() {
                 <div className="space-y-1">
                   <CardTitle>Upcoming Bookings</CardTitle>
                   <CardDescription>
-                    Active bookings and owner blocks you created.
+                    Active bookings you created and lot bookings on your
+                    vehicles.
                   </CardDescription>
                 </div>
                 <Button asChild variant="ghost" size="sm" className="shrink-0">
@@ -257,9 +258,16 @@ export default async function DashboardPage() {
                             )}
                           </p>
                           <p className="truncate text-xs text-muted-foreground">
-                            {booking.source_type === "OWNER_BLOCK"
-                              ? booking.notes || "Vehicle marked unavailable"
-                              : booking.customer_name || "Customer details on file"}
+                            {!booking.is_creator
+                              ? `Booked by ${booking.lot_name ?? "Vehicle Lot"}${
+                                  booking.vehicle_labels.length > 0
+                                    ? ` · ${booking.vehicle_labels.join(", ")}`
+                                    : ""
+                                }`
+                              : booking.source_type === "OWNER_BLOCK"
+                                ? booking.notes || "Vehicle marked unavailable"
+                                : booking.customer_name ||
+                                  "Customer details on file"}
                           </p>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
