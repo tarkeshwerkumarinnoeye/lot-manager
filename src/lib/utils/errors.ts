@@ -31,6 +31,36 @@ export function mapDatabaseError(error: unknown): AppErrorResult {
     };
   }
 
+  // Handle safe application-raised Postgres exceptions (errcode P0001) without exposing raw SQL.
+  if (err.code === "P0001" && err.message) {
+    const raw = err.message.toLowerCase();
+    if (raw.includes("active reservation") || raw.includes("active booking")) {
+      return {
+        code: err.code,
+        message:
+          "This vehicle has active reservations. Cancel or complete them before archiving.",
+      };
+    }
+    if (raw.includes("already archived")) {
+      return {
+        code: err.code,
+        message: "This vehicle is already archived.",
+      };
+    }
+    if (raw.includes("active lot membership")) {
+      return {
+        code: err.code,
+        message: "You must be an active member of this lot to perform this action.",
+      };
+    }
+    if (raw.includes("not found")) {
+      return {
+        code: err.code,
+        message: "The requested record could not be found.",
+      };
+    }
+  }
+
   return {
     code: err.code,
     message: "Unable to complete the request right now. Please try again.",

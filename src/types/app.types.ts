@@ -70,3 +70,37 @@ export interface DashboardSummary {
   recentNotifications: DashboardNotificationItem[];
   pendingOwnerMembershipRequests: number;
 }
+
+export interface VehicleLotAssociation {
+  id: string;
+  lot_id: string;
+  lot_name: string;
+  status: LotVehicleStatus;
+  submitted_at: string;
+  reviewed_at: string | null;
+}
+
+export interface VehicleWithLots extends Vehicle {
+  lot_associations: VehicleLotAssociation[];
+}
+
+export interface ActiveLotOption {
+  id: string;
+  name: string;
+  role: LotMemberRole;
+}
+
+export interface VehicleReservationSummary {
+  id: string;
+  booking_id: string;
+  start_date: string;
+  end_date_inclusive: string;
+  status: BookingStatus;
+  created_at: string;
+}
+
+export interface VehicleDetailData {
+  vehicle: VehicleWithLots;
+  activeLots: ActiveLotOption[];
+  reservations: VehicleReservationSummary[];
+}

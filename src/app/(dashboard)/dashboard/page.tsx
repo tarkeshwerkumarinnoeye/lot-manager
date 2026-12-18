@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { format, parseISO } from "date-fns";
 import {
@@ -9,6 +10,7 @@ import {
   CheckCircle2,
   Clock,
   Lock,
+  Plus,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -18,6 +20,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { StatCard } from "@/components/common/stat-card";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -85,10 +88,18 @@ export default async function DashboardPage() {
             : "Overview of your vehicles, lot associations, upcoming bookings, and notifications."
         }
         actions={
-          <Badge variant={userContext.isLotManager ? "default" : "secondary"}>
-            <ShieldCheck className="mr-1 h-3.5 w-3.5" />
-            {userContext.isLotManager ? "Lot Manager & Owner" : "Vehicle Owner"}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={userContext.isLotManager ? "default" : "secondary"}>
+              <ShieldCheck className="mr-1 h-3.5 w-3.5" />
+              {userContext.isLotManager ? "Lot Manager & Owner" : "Vehicle Owner"}
+            </Badge>
+            <Button asChild size="sm">
+              <Link href={ROUTES.vehicleNew}>
+                <Plus className="h-4 w-4" />
+                Add Vehicle
+              </Link>
+            </Button>
+          </div>
         }
       />
 
@@ -307,10 +318,9 @@ export default async function DashboardPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Pending Requests &amp; Workspace Status</CardTitle>
+              <CardTitle>Pending Requests &amp; Quick Actions</CardTitle>
               <CardDescription>
-                Phase 1 authentication and dashboard shell are active. Additional
-                workflows unlock in upcoming phases.
+                Manage your registered vehicles and track pending requests.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -338,16 +348,29 @@ export default async function DashboardPage() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-border bg-secondary/40 p-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Next Phase
-                </p>
-                <p className="mt-1 text-sm font-semibold text-foreground">
-                  Phase 2 — Vehicle Management
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Register, edit, view, and archive your vehicles
-                </p>
+              <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-secondary/40 p-4">
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Vehicle Fleet
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-foreground">
+                    Manage Your Vehicles
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Register, edit, submit to lots, or archive vehicles
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild size="sm">
+                    <Link href={ROUTES.vehicleNew}>
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Vehicle
+                    </Link>
+                  </Button>
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={ROUTES.vehicles}>View Fleet</Link>
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
