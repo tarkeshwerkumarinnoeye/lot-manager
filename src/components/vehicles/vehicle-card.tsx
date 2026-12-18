@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Archive,
   Building2,
+  CalendarDays,
   Eye,
   Palette,
   Pencil,
@@ -112,6 +113,12 @@ export function VehicleCard({ vehicle, activeLots }: VehicleCardProps) {
             <Link href={ROUTES.vehicleDetail(vehicle.id)}>
               <Eye className="h-3.5 w-3.5" />
               Details
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`${ROUTES.calendar}?vehicleId=${vehicle.id}`}>
+              <CalendarDays className="h-3.5 w-3.5" />
+              Calendar
             </Link>
           </Button>
 

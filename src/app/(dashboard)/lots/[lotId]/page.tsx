@@ -213,6 +213,12 @@ export default async function LotOverviewPage({
                 </Link>
               </Button>
               <Button asChild variant="outline" size="sm">
+                <Link href={ROUTES.lotAvailability(shell.lot.id)}>
+                  Availability
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
                 <Link href={ROUTES.lotMembers(shell.lot.id)}>
                   {shell.isManager ? "Manage Members" : "My Membership"}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -220,8 +226,8 @@ export default async function LotOverviewPage({
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Global availability calendar arrives in Phase 5, and lot visibility
-              settings arrive in Phase 6.
+              Lot visibility settings, per-member overrides, notifications, and
+              profile management arrive in Phase 6.
             </p>
           </CardContent>
         </Card>

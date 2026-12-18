@@ -235,3 +235,52 @@ export interface AvailabilityConflictRow {
   booking_end_inclusive: string;
   reservation_status: BookingStatus;
 }
+
+export type CalendarEventKind =
+  | "LOT_BOOKING"
+  | "INDEPENDENT_BOOKING"
+  | "OWNER_BLOCK"
+  | "SHARED_RESERVATION"
+  | "CANCELLED";
+
+export interface CalendarVehicleOption {
+  id: string;
+  registration_number: string;
+  vehicle_type: string;
+  make: string | null;
+  model: string | null;
+  is_own: boolean;
+  is_active: boolean;
+}
+
+export interface CalendarContextData {
+  activeLots: ActiveLotOption[];
+  vehicles: CalendarVehicleOption[];
+  lotVehicleIds: Record<string, string[]>;
+}
+
+export interface CalendarEventItem {
+  id: string;
+  kind: CalendarEventKind;
+  status: BookingStatus;
+  start_date: string;
+  end_date_inclusive: string;
+  vehicle_id: string;
+  vehicle_label: string;
+  vehicle_type: string | null;
+  lot_id: string | null;
+  lot_name: string | null;
+  booking_id: string | null;
+  is_own_booking: boolean;
+  /** Strictly populated ONLY when is_own_booking is true and not an owner block. */
+  customer_name: string | null;
+  customer_phone: string | null;
+  notes: string | null;
+}
+
+export interface LotVisibilityInfo {
+  isManager: boolean;
+  lotAllowsOtherAvailability: boolean;
+  memberOverrideAvailability: boolean | null;
+  effectiveCanViewOtherAvailability: boolean;
+}

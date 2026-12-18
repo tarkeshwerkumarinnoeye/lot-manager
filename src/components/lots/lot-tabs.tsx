@@ -46,9 +46,8 @@ export function LotTabs({ lotId, isManager }: LotTabsProps) {
     },
     {
       label: "Availability",
-      href: `${ROUTES.lotDetail(lotId)}/availability`,
-      enabled: false,
-      phaseLabel: "Phase 5",
+      href: ROUTES.lotAvailability(lotId),
+      enabled: true,
     },
     {
       label: "Settings",

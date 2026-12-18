@@ -20,6 +20,7 @@ export const ROUTES = {
   lotMembers: (lotId: string) => `/lots/${lotId}/members`,
   lotBookings: (lotId: string) => `/lots/${lotId}/bookings`,
   lotBookingNew: (lotId: string) => `/lots/${lotId}/bookings/new`,
+  lotAvailability: (lotId: string) => `/lots/${lotId}/availability`,
   bookings: "/bookings",
   bookingNew: "/bookings/new",
   calendar: "/calendar",
@@ -88,8 +89,7 @@ export const SIDEBAR_NAV_ITEMS: NavigationItem[] = [
     label: "Calendar",
     href: ROUTES.calendar,
     icon: "calendar-days",
-    enabled: false,
-    phaseLabel: "Phase 5",
+    enabled: true,
     mobilePrimary: true,
   },
   {
