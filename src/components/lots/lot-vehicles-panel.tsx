@@ -9,8 +9,10 @@ import {
   Car,
   Check,
   Loader2,
+  Phone,
   Plus,
   Send,
+  User,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -256,6 +258,14 @@ export function LotVehiclesPanel({
             const makeModel = item.vehicle
               ? [item.vehicle.make, item.vehicle.model].filter(Boolean).join(" ")
               : "";
+            const ownerName = item.owner_profile?.full_name?.trim() || null;
+            const ownerPhone = item.owner_profile?.phone?.trim() || null;
+            const showOwnerRow = Boolean(ownerName || ownerPhone || isManager);
+            const displayOwner = item.is_own_vehicle
+              ? ownerName
+                ? `${ownerName} (You)`
+                : "You"
+              : ownerName || `Owner #${item.submitted_by.slice(0, 8)}`;
             const isApproving = approvingId === item.id;
 
             return (
@@ -284,6 +294,24 @@ export function LotVehiclesPanel({
                 </CardHeader>
 
                 <CardContent className="space-y-2 pb-4 text-xs text-muted-foreground">
+                  {showOwnerRow ? (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-secondary/40 px-2.5 py-1.5 text-foreground">
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <User className="h-3.5 w-3.5 text-muted-foreground" />
+                        <span>Owner: {displayOwner}</span>
+                      </span>
+                      {ownerPhone ? (
+                        <a
+                          href={`tel:${ownerPhone.replace(/\s+/g, "")}`}
+                          className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary hover:underline"
+                        >
+                          <Phone className="h-3 w-3" />
+                          <span>{ownerPhone}</span>
+                        </a>
+                      ) : null}
+                    </div>
+                  ) : null}
+
                   <div className="flex flex-wrap items-center gap-2">
                     {item.is_own_vehicle ? (
                       <Badge variant="outline">Your Vehicle</Badge>

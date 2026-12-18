@@ -162,6 +162,10 @@ export interface LotVehicleItem {
   submitted_at: string;
   reviewed_at: string | null;
   is_own_vehicle: boolean;
+  owner_profile: {
+    full_name: string | null;
+    phone: string | null;
+  } | null;
   vehicle: {
     id: string;
     registration_number: string;
@@ -230,6 +234,8 @@ export interface SelectableLotVehicle {
   model: string | null;
   color: string | null;
   seat_count: number | null;
+  owner_name: string | null;
+  owner_phone: string | null;
 }
 
 export interface AvailabilityConflictRow {

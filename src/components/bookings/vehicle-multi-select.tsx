@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Ban, Users } from "lucide-react";
+import { CheckCircle2, Ban, User, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils/cn";
@@ -100,6 +100,12 @@ export function VehicleMultiSelect({
             </div>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              {vehicle.owner_name ? (
+                <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                  <User className="h-3 w-3 text-muted-foreground" />
+                  {vehicle.owner_name}
+                </span>
+              ) : null}
               {vehicle.color ? <span>{vehicle.color}</span> : null}
               {vehicle.seat_count !== null ? (
                 <span className="inline-flex items-center gap-1">

@@ -49,6 +49,10 @@ interface RawBookingRow {
 
 interface RawApprovedLotVehicle {
   vehicle_id: string;
+  profiles: {
+    full_name: string | null;
+    phone: string | null;
+  } | null;
   vehicles: {
     id: string;
     registration_number: string;
@@ -281,7 +285,7 @@ export async function getApprovedActiveLotVehicles(
   const { data, error } = await supabase
     .from("lot_vehicles")
     .select(
-      "vehicle_id, vehicles(id, registration_number, vehicle_type, make, model, color, seat_count, is_active)"
+      "vehicle_id, profiles!lot_vehicles_submitted_by_fkey(full_name, phone), vehicles(id, registration_number, vehicle_type, make, model, color, seat_count, is_active)"
     )
     .eq("lot_id", lotId)
     .eq("status", "APPROVED");
@@ -307,6 +311,8 @@ export async function getApprovedActiveLotVehicles(
       model: row.vehicles.model,
       color: row.vehicles.color,
       seat_count: row.vehicles.seat_count,
+      owner_name: row.profiles?.full_name?.trim() || null,
+      owner_phone: row.profiles?.phone?.trim() || null,
     }))
     .sort((a, b) => a.registration_number.localeCompare(b.registration_number));
 }

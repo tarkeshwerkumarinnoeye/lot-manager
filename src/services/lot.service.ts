@@ -42,6 +42,10 @@ interface RawLotVehicleWithDetails {
   submitted_by: string;
   submitted_at: string;
   reviewed_at: string | null;
+  profiles: {
+    full_name: string | null;
+    phone: string | null;
+  } | null;
   vehicles: {
     id: string;
     owner_id: string;
@@ -339,7 +343,7 @@ export async function getLotVehiclesData(
     supabase
       .from("lot_vehicles")
       .select(
-        "id, lot_id, vehicle_id, status, submitted_by, submitted_at, reviewed_at, vehicles(id, owner_id, registration_number, vehicle_type, make, model, color, seat_count, is_active)"
+        "id, lot_id, vehicle_id, status, submitted_by, submitted_at, reviewed_at, profiles!lot_vehicles_submitted_by_fkey(full_name, phone), vehicles(id, owner_id, registration_number, vehicle_type, make, model, color, seat_count, is_active)"
       )
       .eq("lot_id", lotId)
       .order("submitted_at", { ascending: false }),
@@ -365,6 +369,7 @@ export async function getLotVehiclesData(
     reviewed_at: row.reviewed_at,
     is_own_vehicle:
       row.submitted_by === userId || row.vehicles?.owner_id === userId,
+    owner_profile: row.profiles,
     vehicle: row.vehicles
       ? {
           id: row.vehicles.id,
